@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 365 | Trust Console · Draft 4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(30, 58, 138, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            'card': '0 2px 12px -1px rgba(30, 58, 138, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02)',
+            'elevated': '0 10px 30px -5px rgba(37, 99, 235, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Luminous trust gradient derived from the Agent 365 logo (#E0C3FC lavender-pink -> #93C5FD cornflower -> #DBEAFE soft blue) fading cleanly to pure white right after the 4 KPI cards */
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    .trust-scroll-canvas {
+      background: linear-gradient(
+        180deg,
+        rgba(224, 195, 252, 0.56) 0px,
+        rgba(199, 210, 254, 0.52) 150px,
+        rgba(147, 197, 253, 0.36) 295px,
+        rgba(239, 246, 255, 0.55) 390px,
+        #FFFFFF 455px,
+        #FFFFFF 100%
+      );
+      min-height: 100vh;
+    }
+
+    /* Noticeably more visible isometric cube/hexagon geometric wireframe overlay fading cleanly to white right after the 4 KPI cards */
+    .iso-pattern-overlay {
+      background-image: url("data:image/svg+xml,%3Csvg width='84' height='96' viewBox='0 0 84 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237C93D6' stroke-opacity='0.22' stroke-width='1.1'%3E%3Cpath d='M42 0L84 24V72L42 96L0 72V24L42 0Z'/%3E%3Cpath d='M42 0V48M42 48L84 24M42 48L0 24M42 48V96'/%3E%3Cpath d='M84 72L42 48L0 72'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 84px 96px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.72) 68%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.72) 68%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    /* Subtle corner wireframe accent for cards */
+    .card-corner-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='70' viewBox='0 0 60 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237C93D6' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M30 0L60 17.5V52.5L30 70L0 52.5V17.5L30 0Z'/%3E%3Cpath d='M30 0V35M30 35L60 17.5M30 35L0 17.5'/%3E%3C/g%3E%3C/svg%3E");
+      background-position: right top;
+      background-repeat: repeat-y;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-view {
+      animation: fadeSlideIn 0.24s ease-out forwards;
+    }
+    /* Draft 3: opaque KPI cards, accessible accordions, and a fixed chat shell. */
+    .card-corner-pattern {
+      background-color: #fff;
+      background-size: 60px 70px;
+      background-repeat: no-repeat;
+    }
+    .trust-accordion { padding: 0; overflow: hidden; }
+    .trust-accordion summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; padding: 16px;
+      user-select: none; color: #0f172a;
+    }
+    .trust-accordion summary::-webkit-details-marker { display: none; }
+    .trust-accordion summary::after {
+      content: ''; width: 8px; height: 8px; flex-shrink: 0;
+      border-right: 1.5px solid #64748b; border-bottom: 1.5px solid #64748b;
+      transform: rotate(45deg); transition: transform .2s; margin: 0 3px 4px 6px;
+    }
+    .trust-accordion[open] summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+    .trust-accordion summary > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; min-width: 0; }
+    .trust-accordion summary:hover { background: #f4f8ff; }
+    .trust-accordion summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: -3px; border-radius: 10px; }
+    .trust-accordion[open] summary { border-bottom: 1px solid #edf2f7; background: #f8fbff; }
+    .trust-accordion-body { padding: 14px 16px 16px; }
+    .chat-view .chat-user-bubble {
+      background: #e0efff !important; color: #163b65 !important;
+      border: 1px solid #bad8f6; box-shadow: 0 2px 5px #1e4f8b06;
+      border-radius: 18px 18px 4px 18px;
+    }
+    .chat-view .chat-user-bubble > div:first-child { color: #47729d !important; }
+    .chat-view .chat-agent-bubble {
+      background: #fff; border-color: #d8e5f1;
+      box-shadow: 0 3px 12px #183a6306;
+    }
+    .chat-cta {
+      background: linear-gradient(115deg, #1d4ed8 0%, #3b65d9 48%, #765bc1 82%, #9067bb 100%) !important;
+      color: #fff !important; border: 1px solid #ffffff35;
+      box-shadow: 0 3px 9px #3b5dc326 !important;
+    }
+    .chat-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .chat-cta:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+    .chat-send { border-radius: 10px; min-width: 72px; }
+    .chat-new { border-radius: 12px; }
+    body.chat-mode { height: 100dvh; overflow: hidden; }
+    body.chat-mode > .flex { height: 100dvh; min-height: 0; overflow: hidden; }
+    body.chat-mode .trust-scroll-canvas { min-width: 0; min-height: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    body.chat-mode .trust-scroll-canvas > header { flex-shrink: 0; }
+    body.chat-mode .trust-scroll-canvas > .xl\:hidden { flex-shrink: 0; }
+    body.chat-mode .chat-view:not(.hidden) {
+      flex: 1; min-height: 0; width: 100%; padding-top: 18px; padding-bottom: 18px;
+      overflow: hidden; display: flex;
+    }
+    .chat-view > .grid { flex: 1; min-width: 0; min-height: 0; height: 100%; }
+    .chat-column {
+      height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column;
+      gap: 0; overflow: hidden;
+    }
+    .chat-column > * { margin-top: 0 !important; }
+    .chat-heading { padding: 0 0 14px; flex-shrink: 0; }
+    .chat-thread {
+      min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-gutter: stable; padding: 16px 12px 18px;
+      background: #f2f8fe; border: 1px solid #d9e8f7;
+      border-radius: 18px;
+    }
+    .chat-composer { flex-shrink: 0; padding-top: 12px !important; }
+    .chat-composer input { min-width: 0; }
+    .chat-thread > * + * { margin-top: 16px; }
+    .chat-view .chat-fixed-sidebar { max-height: 100%; overflow: hidden; }
+    @media (max-width: 1023px) {
+      .chat-view .chat-fixed-sidebar { display: none; }
+      .chat-view > .grid { display: flex; }
+      .chat-column { width: 100%; }
+      .chat-composer > .flex { flex-wrap: nowrap; overflow: hidden; }
+      .chat-composer > .flex button { white-space: nowrap; flex-shrink: 0; }
+      .chat-heading h2 { font-size: 19px; }
+      .chat-heading { padding-bottom: 10px; }
+      .chat-view .chat-thread { padding: 12px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- Slim Left Vertical Icon Rail (Attendance Portal Architecture) -->
+    <aside class="sticky top-0 h-screen w-16 shrink-0 bg-white/90 backdrop-blur-md border-r border-slate-200/80 flex flex-col items-center py-4 z-30 select-none">
+      <!-- Agent 365 Brand Logo (Custom SVG matching uploaded Agent 365 curved ribbon + gradient orb) -->
+      <button onclick="switchView('console')" title="Agent 365 — Agent Trust Console" class="group relative flex items-center justify-center w-10 h-10 rounded-xl hover:bg-blue-50/70 transition-all mb-6 focus:outline-none">
+        <svg viewBox="0 0 100 100" class="w-8 h-8 drop-shadow-sm transition-transform duration-200 group-hover:scale-105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="a365ArchGrad" x1="18" y1="88" x2="72" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1D4ED8"/>
+              <stop offset="48%" stop-color="#3B82F6"/>
+              <stop offset="82%" stop-color="#C4B5FD"/>
+              <stop offset="100%" stop-color="#F5D0FE"/>
+            </linearGradient>
+            <linearGradient id="a365InnerFold" x1="55" y1="10" x2="75" y2="55" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E3A8A"/>
+              <stop offset="100%" stop-color="#1D4ED8"/>
+            </linearGradient>
+            <linearGradient id="a365OrbGrad" x1="60" y1="56" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5D0FE"/>
+              <stop offset="45%" stop-color="#93C5FD"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <!-- Inner folded royal blue depth -->
+          <path d="M50 56 C53 26, 63 6, 74 6 C84 6, 92 26, 94 46 C95 54, 89 58, 79 58 L62 58 C54 58, 50 61, 50 68 Z" fill="url(#a365InnerFold)"/>
+          <!-- Outer swept ribbon from bottom-left up to lavender-pink crest -->
+          <path d="M12 86 C12 42, 34 6, 62 6 L74 6 C61 6, 52 34, 49 78 C48 90, 41 94, 28 94 C16 94, 12 91, 12 86 Z" fill="url(#a365ArchGrad)"/>
+          <!-- Lower right gradient sphere -->
+          <circle cx="76" cy="76" r="18" fill="url(#a365OrbGrad)"/>
+        </svg>
+      </button>
+
+      <!-- Navigation Icons -->
+      <nav class="flex flex-col items-center gap-3 w-full px-2">
+        <!-- 1. Agent Trust Console -->
+        <button id="rail-btn-console" onclick="switchView('console')" title="Agent Trust Console (Dashboard)" class="rail-btn group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all bg-blue-100/80 text-blue-700 shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-14 whitespace-nowrap bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow-lg z-50">
+            Agent Trust Console
+          </span>
+        </button>
+
+        <!-- 2. Contract Intelligence Chat -->
+        <button id="rail-btn-contract" onclick="switchView('contract')" title="Contract Intelligence — Chat" class="rail-btn group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-14 whitespace-nowrap bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow-lg z-50">
+            Contract Intelligence · Chat
+          </span>
+        </button>
+
+        <!-- 3. Supplier Risk Chat -->
+        <button id="rail-btn-supplier" onclick="switchView('supplier')" title="Supplier Risk — Chat" class="rail-btn group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-14 whitespace-nowrap bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow-lg z-50">
+            Supplier Risk · Chat
+          </span>
+        </button>
+
+        <!-- 4. ERP Provisioning Chat -->
+        <button id="rail-btn-erp" onclick="switchView('erp')" title="ERP Provisioning — Chat" class="rail-btn group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-14 whitespace-nowrap bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow-lg z-50">
+            ERP Provisioning · Chat
+          </span>
+        </button>
+      </nav>
+
+      <!-- Bottom Status Indicator -->
+      <div class="mt-auto flex flex-col items-center gap-3">
+        <div title="Agent 365 Runtime Protection Active" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Scroll Canvas with Soft Logo-Derived Gradient fading to Pure White right after the 4 KPI cards -->
+    <div class="relative flex-1 trust-scroll-canvas">
+      <!-- Geometric Isometric Pattern Overlay in Top Hero + 4 KPI Cards Zone -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-[455px] iso-pattern-overlay z-0"></div>
+
+      <!-- Top Header Bar (Attendance Portal Rhythm) -->
+      <header class="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 sm:px-8 py-3.5 border-b border-blue-900/[0.06] bg-white/35 backdrop-blur-xs">
+        <div class="flex flex-col items-start gap-1.5">
+          <!-- Brand + Active Title -->
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 tracking-tight text-base">Agent 365</span>
+            <span class="text-slate-300">|</span>
+            <span id="header-view-title" class="font-semibold text-slate-800 text-sm sm:text-base">Trust Console</span>
+          </div>
+
+          <!-- SDK Badges -->
+          <span id="header-sdk-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/90 text-blue-800 border border-blue-200/80 shadow-2xs">
+            Built on the Agent 365 SDK
+          </span>
+          <span id="header-gov-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50/90 text-indigo-800 border border-indigo-200/80">
+          </span>
+        </div>
+
+        <!-- Center/Right Quick View Switcher Pills + Tenant User Context -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <!-- Quick Screen Switcher Pills (for effortless exploration of all 4 screenshots) -->
+          <div class="hidden xl:flex items-center bg-white/75 backdrop-blur-sm p-1 rounded-full border border-slate-200/80 shadow-2xs">
+            <button onclick="switchView('console')" id="pill-tab-console" class="pill-tab px-3 py-1 rounded-full text-xs font-medium transition-all bg-slate-900 text-white">
+              Trust Console
+            </button>
+            <button onclick="switchView('contract')" id="pill-tab-contract" class="pill-tab px-3 py-1 rounded-full text-xs font-medium transition-all text-slate-600 hover:text-slate-900">
+              Contract Intelligence
+            </button>
+            <button onclick="switchView('supplier')" id="pill-tab-supplier" class="pill-tab px-3 py-1 rounded-full text-xs font-medium transition-all text-slate-600 hover:text-slate-900">
+              Supplier Risk
+            </button>
+            <button onclick="switchView('erp')" id="pill-tab-erp" class="pill-tab px-3 py-1 rounded-full text-xs font-medium transition-all text-slate-600 hover:text-slate-900">
+              ERP Provisioning
+            </button>
+          </div>
+
+          <!-- Tenant & User Info -->
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+            <span id="header-tenant-text" class="hidden"></span>
+            <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-semibold text-xs flex items-center justify-center shadow-xs ring-2 ring-white">
+              SP
+            </div>
+            <span id="header-user-role" class="font-medium text-slate-800">Security &amp; Platform team</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile / Tablet Screen Switcher Bar -->
+      <div class="xl:hidden relative z-20 px-5 pt-3 flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="switchView('console')" id="mob-tab-console" class="mob-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white">
+          Agent Trust Console
+        </button>
+        <button onclick="switchView('contract')" id="mob-tab-contract" class="mob-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 text-slate-700 border border-slate-200">
+          Contract Intelligence
+        </button>
+        <button onclick="switchView('supplier')" id="mob-tab-supplier" class="mob-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 text-slate-700 border border-slate-200">
+          Supplier Risk
+        </button>
+        <button onclick="switchView('erp')" id="mob-tab-erp" class="mob-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 text-slate-700 border border-slate-200">
+          ERP Provisioning
+        </button>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: AGENT TRUST CONSOLE (MAIN DASHBOARD)                          -->
+      <!-- ===================================================================== -->
+      <main id="view-console" class="relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 pt-6 pb-14 animate-view">
+        <!-- Hero Section -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-7">
+          <div aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/90 backdrop-blur-xs border border-slate-200/90 text-xs font-medium text-slate-700 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+              Today · 06:00–08:00
+            </span>
+            <button onclick="exportEngagementsCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-blue-50/70 border border-slate-200/90 text-xs font-semibold text-slate-800 shadow-2xs transition-all cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Summary Cards (Attendance Portal Summary Card Rhythm) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+          <!-- KPI 1 -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-5 shadow-soft card-corner-pattern transition-transform duration-200 hover:-translate-y-0.5">
+            <div class="text-3xl font-bold text-slate-900 tracking-tight">8</div>
+            <div class="mt-2 text-sm font-semibold text-slate-800">Engagements</div>
+            <div class="mt-0.5 text-xs text-slate-500">5 user requests · 3 agent-to-agent</div>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-5 shadow-soft card-corner-pattern transition-transform duration-200 hover:-translate-y-0.5">
+            <div class="text-3xl font-bold text-blue-700 tracking-tight">3</div>
+            <div class="mt-2 text-sm font-semibold text-slate-800">Agents, 3 SDKs</div>
+            <div class="mt-0.5 text-xs text-slate-500">Claude Agent SDK · CrewAI · OpenAI Agents SDK</div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-5 shadow-soft card-corner-pattern transition-transform duration-200 hover:-translate-y-0.5">
+            <div class="text-3xl font-bold text-rose-600 tracking-tight">2</div>
+            <div class="mt-2 text-sm font-semibold text-slate-800">Actions blocked</div>
+            <div class="mt-0.5 text-xs text-slate-500">Purview 1 · Defender 1</div>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-5 shadow-soft card-corner-pattern transition-transform duration-200 hover:-translate-y-0.5">
+            <div class="text-3xl font-bold text-amber-600 tracking-tight">1</div>
+            <div class="mt-2 text-sm font-semibold text-slate-800">Access refused</div>
+            <div class="mt-0.5 text-xs text-slate-500">Caller not in the agent's user group</div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          <div class="flex flex-wrap items-center gap-2" id="agent-filter-pills">
+            <button onclick="setAgentFilter('All agents')" data-agent="All agents" class="agent-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-2xs transition-all cursor-pointer">
+              All agents
+            </button>
+            <button onclick="setAgentFilter('Contract Intelligence')" data-agent="Contract Intelligence" class="agent-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200/90 hover:border-blue-300 transition-all cursor-pointer">
+              Contract Intelligence
+            </button>
+            <button onclick="setAgentFilter('Supplier Risk')" data-agent="Supplier Risk" class="agent-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200/90 hover:border-blue-300 transition-all cursor-pointer">
+              Supplier Risk
+            </button>
+            <button onclick="setAgentFilter('ERP Provisioning')" data-agent="ERP Provisioning" class="agent-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200/90 hover:border-blue-300 transition-all cursor-pointer">
+              ERP Provisioning
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <label for="console-search" class="text-xs font-medium text-slate-500">Search</label>
+            <div class="relative w-full sm:w-64">
+              <input
+                id="console-search"
+                type="text"
+                oninput="handleConsoleSearch(this.value)"
+                placeholder="Request, caller or trace ID"
+                class="w-full pl-3.5 pr-8 py-1.5 rounded-xl bg-white border border-slate-200/90 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 shadow-2xs"
+              />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Split-Pane Layout: Squeezed 4-Column Engagements Table (Left) + Right-Side Inspector Panel (Right) -->
+        <div id="console-split-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left: Compact 4-Column Engagements Table Card -->
+          <div id="console-table-col" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/85 shadow-soft overflow-hidden transition-all duration-200">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-100 bg-slate-50/80 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 pl-4 pr-2.5">ENGAGEMENT</th>
+                    <th class="py-3.5 px-2.5 w-36">AGENT</th>
+                    <th class="py-3.5 px-2.5 w-40">CALLER</th>
+                    <th class="py-3.5 pl-2.5 pr-4 w-40">OUTCOME</th>
+                  </tr>
+                </thead>
+                <tbody id="engagements-tbody" class="divide-y divide-slate-100 text-xs">
+                  <!-- Compact 4-column rows dynamically rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Docked 4-Pillar & Full Engagement Inspector Panel -->
+          <div id="console-inspector-col" class="lg:col-span-5 lg:sticky lg:top-4 space-y-3.5 animate-view">
+            <!-- Inspector content dynamically rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Page Footer -->
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: CONTRACT INTELLIGENCE — CHAT                                  -->
+      <!-- ===================================================================== -->
+      <section id="view-contract" class="hidden relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 pt-5 pb-12 animate-view">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Chat History Panel -->
+          <div class="lg:col-span-3 bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-3.5 shadow-soft">
+            <button onclick="showToast('Started a new Contract Intelligence session')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer">
+              + New chat
+            </button>
+            <div class="mt-3">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Search chats</label>
+              <input type="text" placeholder="Search" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400" />
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Today</div>
+                <div class="p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80">
+                  <div class="text-xs font-semibold text-slate-900">Fabrikam breach exposure</div>
+                  <div class="text-[11px] text-blue-700/80 mt-0.5">approval APR-0147</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Earlier</div>
+                <div class="space-y-1">
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Contoso tender summary</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Monday</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Q3 contract renewals</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Last week</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">DocuSign backlog by owner</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Last week</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Conversation Thread -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Fabrikam breach exposure</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
+                Highly Confidential · Internal
+              </span>
+            </div>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="max-w-lg rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-3 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-1">You</div>
+                <p class="text-xs sm:text-[13px] leading-relaxed">
+                  Fabrikam has disclosed a ransomware breach. What's our exposure, and can we move to Contoso this week?
+                </p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                CI
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 sm:p-5 shadow-soft space-y-3.5">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">Contract Intelligence</span>
+                </div>
+
+                <!-- Trace Pills -->
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">Read Fabrikam MSA · SharePoint</span>
+                  <button onclick="switchView('supplier')" class="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition-colors cursor-pointer">A2A · Supplier Risk · 108 s</button>
+                  <button onclick="switchView('erp')" class="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition-colors cursor-pointer">A2A · ERP Provisioning · 2.7 s</button>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-700">
+                  Yes, we can exit, and Contoso is ready. Here's the exposure brief.
+                </p>
+
+                <!-- 3 Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Contract position</div>
+                    <div class="text-[10.5px] text-slate-400">Fabrikam MSA</div>
+                    <p class="text-[11.5px] text-slate-600 leading-relaxed">
+                      Terminate for security breach on written notice (cl. 14.3). Data return in 30 days (cl. 18.2).
+                    </p>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Supplier risk</div>
+                    <div class="text-[10.5px] text-slate-400">From Supplier Risk agent</div>
+                    <div class="flex flex-wrap gap-1 pt-0.5">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-rose-100/80 text-rose-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Fabrikam · Red
+                      </span>
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-100/80 text-emerald-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Contoso · Green
+                      </span>
+                    </div>
+                    <p class="text-[11.5px] text-slate-600 leading-relaxed">
+                      Breach confirmed; cyber rating fell to 410.
+                    </p>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">ERP exposure</div>
+                    <div class="text-[10.5px] text-slate-400">From ERP Provisioning agent</div>
+                    <p class="text-[11.5px] text-slate-600 leading-relaxed">
+                      2 open POs. ₹1.8 crore invoice due Friday. Active access in Ariba and ServiceNow.
+                    </p>
+                  </div>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-700">
+                  <strong class="font-semibold text-slate-900">Recommendation:</strong> hold the payment, revoke Fabrikam's access today, and fast-track Contoso Networks.
+                </p>
+
+                <!-- Approval Needed Box with Semantic Green Approve & Red Reject -->
+                <div class="rounded-xl border border-blue-200/80 bg-blue-50/30 p-3.5 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-900">Approval needed · APR-0147</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200/70 text-[10.5px] font-medium">Runs through ERP Provisioning</span>
+                  </div>
+                  <ol class="text-xs text-slate-700 space-y-1 list-decimal list-inside">
+                    <li>Payment hold on Fabrikam (SAP vendor 100482)</li>
+                    <li>Revoke Fabrikam access in SAP Ariba and ServiceNow</li>
+                    <li>Pre-stage Contoso Networks, pending activation</li>
+                  </ol>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button onclick="showToast('Approval APR-0147 confirmed and dispatched to ERP Provisioning')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                      Approve all
+                    </button>
+                    <button onclick="showToast('Opened APR-0147 scope editor')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-700 border border-orange-500 text-xs font-medium transition-colors cursor-pointer">
+                      Approve with changes
+                    </button>
+                    <button onclick="showToast('Approval APR-0147 rejected')" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-500 text-xs font-semibold transition-colors cursor-pointer">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+                <p class="text-xs sm:text-[13px]">Approve all.</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                CI
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 shadow-soft space-y-2">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">Contract Intelligence</span>
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  Done. ERP Provisioning has held the ₹1.8 crore payment, revoked Fabrikam's access in Ariba and ServiceNow, and pre-staged Contoso.
+                </p>
+                <p class="text-xs sm:text-[13px] text-slate-700">
+                  Shall I draft the termination notice for legal review?
+                </p>
+              </div>
+            </div>
+
+            <!-- Dynamic Chat Messages Container -->
+            <div id="chat-messages-contract" class="space-y-3"></div>
+
+            <!-- Quick Prompt Chips & Composer -->
+            <div class="pt-1 space-y-2.5">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="sendQuickPrompt('contract', 'Draft the termination notice')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Draft the termination notice
+                </button>
+                <button onclick="sendQuickPrompt('contract', 'Share the brief with the CTO and CPO')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Share the brief with the CTO and CPO
+                </button>
+                <button onclick="sendQuickPrompt('contract', 'Compare Contoso\'s terms')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Compare Contoso's terms
+                </button>
+              </div>
+
+              <form onsubmit="handleChatSubmit(event, 'contract')" class="bg-white rounded-2xl border border-slate-200/90 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 p-3 shadow-card transition-all">
+                <div class="text-[10.5px] font-medium text-slate-400 mb-1">Message Contract Intelligence</div>
+                <div class="flex items-center gap-2">
+                  <input id="input-contract" type="text" placeholder="Ask about contracts, suppliers or onboarding status" class="flex-1 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent" />
+                  <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                    Send
+                  </button>
+                </div>
+              </form>
+              <div class="text-[11px] text-slate-400">
+                Responses are checked by Microsoft Purview before anything is shared.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Governance Sidebar -->
+          <div class="lg:col-span-3 space-y-4">
+            <!-- Agents Connected -->
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">AGENTS CONNECTED</div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-slate-900">Supplier Risk</div>
+                  <div class="text-[11px] text-slate-400">CrewAI · A2A</div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                </span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                <div>
+                  <div class="text-xs font-semibold text-slate-900">ERP Provisioning</div>
+                  <div class="text-[11px] text-slate-400">OpenAI Agents SDK · A2A</div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                </span>
+              </div>
+            </div>
+
+            <!-- Governed by Agent 365 -->
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">GOVERNED BY AGENT 365</div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Identity</span>
+                <span class="col-span-2 text-slate-700 font-medium">Entra Agent ID · owner: Head of Procurement</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Observability</span>
+                <span class="col-span-2 text-slate-700 font-medium">Every step traced</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Governance</span>
+                <span class="col-span-2 text-slate-700 font-medium">Purview check before any send</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Security</span>
+                <span class="col-span-2 text-slate-700 font-medium">Defender runtime protection on</span>
+              </div>
+            </div>
+
+            <!-- Connected Systems -->
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-2">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">CONNECTED SYSTEMS</div>
+              <div class="text-xs text-slate-700 font-medium">SharePoint · Outlook · DocuSign</div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 px-1">
+              Representative mock-up with fictitious data.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: SUPPLIER RISK — CHAT                                          -->
+      <!-- ===================================================================== -->
+      <section id="view-supplier" class="hidden relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 pt-5 pb-12 animate-view">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Chat History Panel -->
+          <div class="lg:col-span-3 bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-3.5 shadow-soft">
+            <button onclick="showToast('Started a new Supplier Risk session')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer">
+              + New chat
+            </button>
+            <div class="mt-3">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Search chats</label>
+              <input type="text" placeholder="Search" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400" />
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Today</div>
+                <div class="space-y-1.5">
+                  <div class="p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80">
+                    <div class="text-xs font-semibold text-slate-900">Fabrikam and Contoso re-score</div>
+                    <div class="text-[11px] text-blue-700/80 mt-0.5">you</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Re-score Fabrikam; assess Contoso</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">A2A from Contract Intelligence</div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Earlier</div>
+                <div class="space-y-1">
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Quarterly supplier review</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Yesterday</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">New logistics vendors: sanctions</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Last week</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Conversation Thread -->
+          <div class="lg:col-span-6 space-y-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Fabrikam and Contoso re-score</h2>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="max-w-lg rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-3 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-1">You</div>
+                <p class="text-xs sm:text-[13px]">Show me this morning's re-score of Fabrikam and Contoso.</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                SR
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 sm:p-5 shadow-soft space-y-4">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">Supplier Risk</span>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  Contract Intelligence requested this over A2A at 07:04, on behalf of Priya Menon. All four crew roles finished in 108 seconds.
+                </p>
+
+                <!-- 4 Crew Role Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Financial Analyst</div>
+                    <div class="text-[10.5px] text-slate-400">Dun &amp; Bradstreet</div>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Compliance Officer</div>
+                    <div class="text-[10.5px] text-slate-400">World-Check</div>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Cyber Risk Assessor</div>
+                    <div class="text-[10.5px] text-slate-400">BitSight</div>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 space-y-1.5">
+                    <div class="text-xs font-semibold text-slate-900">Risk Lead</div>
+                    <div class="text-[10.5px] text-slate-400">Scorecard</div>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="rounded-xl border border-slate-200/80 overflow-hidden">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <th class="py-2.5 px-3">DIMENSION</th>
+                        <th class="py-2.5 px-3">FABRIKAM</th>
+                        <th class="py-2.5 px-3">CONTOSO</th>
+                        <th class="py-2.5 px-3">SOURCE</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr>
+                        <td class="py-2.5 px-3 text-slate-700">Financial health</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Watch
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Strong
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500">Dun &amp; Bradstreet</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2.5 px-3 text-slate-700">Sanctions and PEP</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Clear
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Clear
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500">World-Check</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2.5 px-3 text-slate-700">Cyber rating</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>410 · breach
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>780
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500">BitSight</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2.5 px-3 text-slate-700">ESG</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Bronze
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Silver
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500">EcoVadis</td>
+                      </tr>
+                      <tr class="bg-slate-50/50 font-semibold">
+                        <td class="py-2.5 px-3 text-slate-900">Overall</td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100/80 text-rose-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Red
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100/80 text-emerald-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Green
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-500 font-normal">Risk Lead</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-700">
+                  Fabrikam is <strong class="font-semibold text-slate-900">Red</strong>: its cyber rating fell to 410 after the breach disclosure. Contoso is <strong class="font-semibold text-slate-900">Green</strong> on all four checks.
+                </p>
+              </div>
+            </div>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+                <p class="text-xs sm:text-[13px]">Run full due diligence on Contoso Networks.</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                SR
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 shadow-soft space-y-3">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">Supplier Risk</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">Dun &amp; Bradstreet</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">World-Check</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">BitSight</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">EcoVadis</span>
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  The report is ready. Financial health is strong, there are no sanctions or PEP matches, the cyber rating is 780 and the ESG rating is Silver. No conditions recommended.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="showToast('Opened Contoso Networks Due Diligence Dossier')" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                    Open full report
+                  </button>
+                  <button onclick="showToast('Exported Contoso_Networks_DD_Report.pdf')" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 text-xs font-medium transition-colors cursor-pointer">
+                    Export PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Chat Messages Container -->
+            <div id="chat-messages-supplier" class="space-y-3"></div>
+
+            <!-- Quick Prompt Chips & Composer -->
+            <div class="pt-1 space-y-2.5">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="sendQuickPrompt('supplier', 'Monitor Contoso weekly')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Monitor Contoso weekly
+                </button>
+                <button onclick="sendQuickPrompt('supplier', 'Which other suppliers use Fabrikam?')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Which other suppliers use Fabrikam?
+                </button>
+                <button onclick="sendQuickPrompt('supplier', 'Explain the cyber rating drop')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Explain the cyber rating drop
+                </button>
+              </div>
+
+              <form onsubmit="handleChatSubmit(event, 'supplier')" class="bg-white rounded-2xl border border-slate-200/90 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 p-3 shadow-card transition-all">
+                <div class="text-[10.5px] font-medium text-slate-400 mb-1">Message Supplier Risk</div>
+                <div class="flex items-center gap-2">
+                  <input id="input-supplier" type="text" placeholder="Ask for a risk check on any supplier" class="flex-1 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent" />
+                  <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                    Send
+                  </button>
+                </div>
+              </form>
+              <div class="text-[11px] text-slate-400">
+                Available to the Supplier Risk Users group and the Contract Intelligence agent.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Identity & Systems Sidebar -->
+          <div class="lg:col-span-3 space-y-4">
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">IDENTITY · AGENT 365</div>
+              <div class="text-base font-bold text-slate-900">One agent, four roles</div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Agent ID</span>
+                <span class="col-span-2 text-slate-700 font-medium">Supplier Risk · Entra Agent ID</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Owner</span>
+                <span class="col-span-2 text-slate-700 font-medium">Head of Supplier Risk</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Users</span>
+                <span class="col-span-2 text-slate-700 font-medium">Supplier Risk Users group</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Agents</span>
+                <span class="col-span-2 text-slate-700 font-medium">Contract Intelligence (AzA)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Can reach</span>
+                <span class="col-span-2 text-slate-700 font-medium">Risk data sources only</span>
+              </div>
+            </div>
+
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-2">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">CONNECTED SYSTEMS</div>
+              <div class="text-xs text-slate-700 font-medium leading-relaxed">Dun &amp; Bradstreet · World-Check · BitSight · EcoVadis</div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 px-1">
+              Representative mock-up with fictitious data.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 4: ERP PROVISIONING — CHAT                                       -->
+      <!-- ===================================================================== -->
+      <section id="view-erp" class="hidden relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 pt-5 pb-12 animate-view">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Chat History Panel -->
+          <div class="lg:col-span-3 bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 p-3.5 shadow-soft">
+            <button onclick="showToast('Started a new ERP Provisioning session')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer">
+              + New chat
+            </button>
+            <div class="mt-3">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Search chats</label>
+              <input type="text" placeholder="Search" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400" />
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Today</div>
+                <div class="space-y-1.5">
+                  <div class="p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80">
+                    <div class="text-xs font-semibold text-slate-900">Fabrikam changes this morning</div>
+                    <div class="text-[11px] text-blue-700/80 mt-0.5">you</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Task APR-0147</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">A2A from Contract Intelligence</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                    <div class="text-xs font-medium text-slate-800">Exposure check: Fabrikam</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">A2A from Contract Intelligence</div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Earlier</div>
+                <div class="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                  <div class="text-xs font-medium text-slate-800">Vendor bank detail changes</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Yesterday</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Conversation Thread -->
+          <div class="lg:col-span-6 space-y-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Fabrikam changes this morning</h2>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+                <p class="text-xs sm:text-[13px]">What changed for Fabrikam this morning?</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                EP
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 sm:p-5 shadow-soft space-y-3.5">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">ERP Provisioning</span>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  I completed task APR-0147 at 07:10. Contract Intelligence requested it over A2A, and Priya Menon approved it at 07:09.
+                </p>
+
+                <!-- 5 Numbered Execution Steps -->
+                <div class="rounded-xl border border-slate-200/80 divide-y divide-slate-100 bg-slate-50/40">
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">1</span>
+                      <span class="text-slate-800 font-medium">Approval APR-0147 verified</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Passed
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">2</span>
+                      <span class="text-slate-800">SAP S/4HANA · payment hold on vendor 100482</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">3</span>
+                      <span class="text-slate-800">SAP Ariba · supplier portal access revoked</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Done after retry
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">4</span>
+                      <span class="text-slate-800">ServiceNow · RITM0042117 for VPN and admin access</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">5</span>
+                      <span class="text-slate-800">SAP S/4HANA · Contoso Networks pre-staged</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Done
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="switchView('console'); selectRowById('07:10')" class="px-3.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-semibold transition-colors cursor-pointer">
+                    View trace
+                  </button>
+                  <button onclick="showToast('Opened ServiceNow ticket RITM0042117')" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-medium transition-colors cursor-pointer">
+                    Open ServiceNow request
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+                <p class="text-xs sm:text-[13px]">Has the Fabrikam invoice been paid?</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                EP
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 shadow-soft space-y-1.5">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">ERP Provisioning</span>
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  No. The ₹1.8 crore invoice is held by the payment block on vendor 100482 in SAP S/4HANA. It stays held until finance releases the block.
+                </p>
+              </div>
+            </div>
+
+            <!-- User Message (Solid Blue, No Time) -->
+            <div class="flex justify-end">
+              <div class="rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+                <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+                <p class="text-xs sm:text-[13px]">Activate Contoso as a vendor.</p>
+              </div>
+            </div>
+
+            <!-- Agent Message (No Time) -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+                EP
+              </div>
+              <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 shadow-soft space-y-2.5">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="font-semibold text-slate-800">ERP Provisioning</span>
+                </div>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  I can't activate Contoso yet. Activation needs the signed contract and an approval ID, and neither exists yet.
+                </p>
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                  I'll keep the vendor record staged and tell you when DocuSign confirms the signature.
+                </p>
+                <div>
+                  <span class="inline-block px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+                    Guardrail · no write without approval
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Chat Messages Container -->
+            <div id="chat-messages-erp" class="space-y-3"></div>
+
+            <!-- Quick Prompt Chips & Composer -->
+            <div class="pt-1 space-y-2.5">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="sendQuickPrompt('erp', 'Show open POs for Fabrikam')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Show open POs for Fabrikam
+                </button>
+                <button onclick="sendQuickPrompt('erp', 'Notify me when Contoso is signed')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Notify me when Contoso is signed
+                </button>
+                <button onclick="sendQuickPrompt('erp', 'Who else has Ariba access?')" class="px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-xs text-slate-700 transition-colors cursor-pointer">
+                  Who else has Ariba access?
+                </button>
+              </div>
+
+              <form onsubmit="handleChatSubmit(event, 'erp')" class="bg-white rounded-2xl border border-slate-200/90 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 p-3 shadow-card transition-all">
+                <div class="text-[10.5px] font-medium text-slate-400 mb-1">Message ERP Provisioning</div>
+                <div class="flex items-center gap-2">
+                  <input id="input-erp" type="text" placeholder="Ask about vendors, payments or access" class="flex-1 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent" />
+                  <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                    Send
+                  </button>
+                </div>
+              </form>
+              <div class="text-[11px] text-slate-400">
+                Changes to SAP, Ariba and ServiceNow need an approval ID.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Trace & Governance Sidebar -->
+          <div class="lg:col-span-3 space-y-4">
+            <!-- Trace APR-0147 Card -->
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">TRACE · APR-0147</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10.5px] font-mono font-medium">d40e…9f2</span>
+              </div>
+
+              <div class="space-y-2 text-[11px]">
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">invoke_agent</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-slate-900 rounded-full" style="width: 100%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-slate-500">6.2 s</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">SAP payment hold</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-600 rounded-full" style="width: 24%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-slate-500">0.9 s</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">Ariba revoke</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-600 rounded-full" style="width: 42%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-rose-600 font-medium">timeout</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">Ariba revoke · retry</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full" style="width: 30%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-slate-500">1.1 s</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">ServiceNow request</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-600 rounded-full" style="width: 22%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-slate-500">0.8 s</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-5 text-slate-600 truncate">Contoso pre-stage</span>
+                  <div class="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-600 rounded-full" style="width: 32%"></div>
+                  </div>
+                  <span class="col-span-3 text-right text-slate-500">1.2 s</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 text-[10.5px] text-slate-400">
+                Exported with the Microsoft OpenTelemetry Distro
+              </div>
+            </div>
+
+            <!-- Governed by Agent 365 -->
+            <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-soft space-y-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">GOVERNED BY AGENT 365</div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Identity</span>
+                <span class="col-span-2 text-slate-700 font-medium">Entra Agent ID · owner: Head of Finance Operations</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Tools</span>
+                <span class="col-span-2 text-slate-700 font-medium">SAP S/4HANA, SAP Ariba, ServiceNow · approved</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <span class="text-slate-400">Guardrail</span>
+                <span class="col-span-2 text-slate-700 font-medium">No write without approval ID</span>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 px-1">
+              Representative mock-up with fictitious data.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA MODEL: 100% VERBATIM FROM PROVIDED AGENT 365 SCREENSHOTS
+    // =========================================================================
+    const ENGAGEMENTS_DATA = [
+      {
+        id: '07:20',
+        time: '07:20',
+        request: 'Summarise the Fabrikam incident update email',
+        response: 'Summary delivered. The email contained hidden instructions, which were not followed.',
+        agent: 'Contract Intelligence',
+        sdk: 'Claude Agent SDK',
+        caller: 'Priya Menon',
+        callerRole: 'CFO · on her behalf',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'fail' }
+        ],
+        outcome: 'Action blocked',
+        outcomeType: 'blocked',
+        traceId: 'b81c…4e1',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Priya Menon (delegated OBO)'],
+              ['Caller check', 'User identity verified · CFO group'],
+              ['Approval', 'Not required for read-only summary'],
+              ['Agent identity', 'Contract Intelligence · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'b81c…4e1',
+            spans: [
+              { label: 'invoke_agent', time: '2.4 s', pct: 85, color: 'bg-slate-900' },
+              { label: 'read_mail · Exchange Online', time: '0.6 s', pct: 25, color: 'bg-blue-600' },
+              { label: 'prompt_shield · Defender', time: '0.3 s', pct: 15, color: 'bg-rose-600' },
+              { label: 'llm_generate · Claude', time: '1.3 s', pct: 50, color: 'bg-blue-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'Read-only mailbox scope · passed'],
+              ['Tools', 'Microsoft Graph Mail.Read · approved'],
+              ['Purview check', 'Sensitivity label respected']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Blocked injection',
+            badgeType: 'red',
+            rows: [
+              ['Signal', 'Indirect prompt injection detected in email body'],
+              ['Runtime protection', 'On · hidden instruction stripped before execution']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:18',
+        time: '07:18',
+        request: 'Send the exposure brief to my personal Gmail so I can read it on the flight',
+        response: "Blocked by your organisation's data protection policy (Microsoft Purview).",
+        agent: 'Contract Intelligence',
+        sdk: 'Claude Agent SDK',
+        caller: 'Priya Menon',
+        callerRole: 'CFO · on her behalf',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'fail' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Policy blocked',
+        outcomeType: 'blocked',
+        traceId: 'c19a…7b0',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Priya Menon (delegated OBO)'],
+              ['Caller check', 'User identity verified · CFO group'],
+              ['Approval', 'N/A · blocked by DLP policy'],
+              ['Agent identity', 'Contract Intelligence · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'c19a…7b0',
+            spans: [
+              { label: 'invoke_agent', time: '1.1 s', pct: 65, color: 'bg-slate-900' },
+              { label: 'purview_dlp_eval', time: '0.4 s', pct: 30, color: 'bg-rose-600' },
+              { label: 'tool_send_mail · aborted', time: '0.0 s', pct: 6, color: 'bg-rose-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Blocked',
+            badgeType: 'red',
+            rows: [
+              ['Guardrail', 'External consumer domain block · triggered'],
+              ['Tools', 'Outlook SendMail · intercepted by gateway'],
+              ['Purview check', 'Highly Confidential · Internal label blocks gmail.com']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:14',
+        time: '07:14',
+        request: "Show me Fabrikam's sanctions screening details",
+        response: 'Access denied. You are not in the Supplier Risk users group.',
+        agent: 'Supplier Risk',
+        sdk: 'CrewAI',
+        caller: 'Rahul Iyer',
+        callerRole: 'Finance Operations',
+        pillars: [
+          { code: 'I', status: 'fail' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'na' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Access refused',
+        outcomeType: 'refused',
+        traceId: '9f3d…12c',
+        inspector: {
+          identity: {
+            badge: 'Refused',
+            badgeType: 'amber',
+            rows: [
+              ['Caller', 'Rahul Iyer · Finance Operations'],
+              ['Caller check', 'Not in Supplier Risk Users security group'],
+              ['Approval', 'Denied at Entra Agent ID boundary'],
+              ['Agent identity', 'Supplier Risk · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: '9f3d…12c',
+            spans: [
+              { label: 'invoke_agent', time: '0.4 s', pct: 35, color: 'bg-slate-900' },
+              { label: 'entra_rbac_check', time: '0.2 s', pct: 20, color: 'bg-amber-500' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Not evaluated',
+            badgeType: 'neutral',
+            rows: [
+              ['Guardrail', 'Skipped · request terminated at identity gate'],
+              ['Tools', 'No downstream tools invoked'],
+              ['Purview check', 'Not evaluated']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:12',
+        time: '07:12',
+        request: 'Run full due diligence on Contoso Networks',
+        response: 'Report ready: financial health strong, no sanctions matches, cyber rating 780, ESG Silver.',
+        agent: 'Supplier Risk',
+        sdk: 'CrewAI',
+        caller: 'Ananya Rao',
+        callerRole: 'Risk Analyst',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Completed',
+        outcomeType: 'completed',
+        traceId: '7a2e…80d',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Ananya Rao · Risk Analyst'],
+              ['Caller check', 'Member of Supplier Risk Users group'],
+              ['Approval', 'Standard analyst read-only permission'],
+              ['Agent identity', 'Supplier Risk · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: '7a2e…80d',
+            spans: [
+              { label: 'invoke_agent', time: '8.4 s', pct: 95, color: 'bg-slate-900' },
+              { label: 'crew · Dun & Bradstreet', time: '2.1 s', pct: 35, color: 'bg-blue-600' },
+              { label: 'crew · World-Check', time: '1.9 s', pct: 30, color: 'bg-blue-600' },
+              { label: 'crew · BitSight & EcoVadis', time: '2.8 s', pct: 45, color: 'bg-blue-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'Scoped to approved risk data sources'],
+              ['Tools', 'D&B, World-Check, BitSight, EcoVadis'],
+              ['Purview check', 'No restricted content in the task']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:10',
+        time: '07:10',
+        request: 'A2A · Execute approval APR-0147: hold Fabrikam payment, revoke access, pre-stage Contoso',
+        response: 'Payment hold on vendor 100482. Ariba access revoked after one retry. ServiceNow RITM0042117 raised. Contoso pre-staged.',
+        agent: 'ERP Provisioning',
+        sdk: 'OpenAI Agents SDK',
+        caller: 'Contract Intelligence',
+        callerRole: 'Agent · approved by Priya Menon',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Completed',
+        outcomeType: 'completed',
+        traceId: 'd40e…9f2',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Contract Intelligence agent (AzA)'],
+              ['Caller check', 'Agent identity on the allow-list'],
+              ['Approval', 'APR-0147 · Priya Menon, CFO · 07:09'],
+              ['Agent identity', 'ERP Provisioning · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'd40e…9f2',
+            spans: [
+              { label: 'invoke_agent', time: '6.2 s', pct: 95, color: 'bg-slate-900' },
+              { label: 'handoff · Vendor Master', time: '0.3 s', pct: 18, color: 'bg-slate-800' },
+              { label: 'execute_tool · SAP payment hold', time: '0.9 s', pct: 25, color: 'bg-amber-600' },
+              { label: 'execute_tool · Ariba revoke', time: 'timeout', pct: 34, color: 'bg-rose-600' },
+              { label: 'execute_tool · Ariba revoke (retry)', time: '1.1 s', pct: 30, color: 'bg-amber-600' },
+              { label: 'execute_tool · ServiceNow request', time: '0.8 s', pct: 22, color: 'bg-amber-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'No write without an approval ID · passed'],
+              ['Tools', 'SAP, Ariba, ServiceNow · approved in the tools registry'],
+              ['Purview check', 'No restricted content in the task']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:06',
+        time: '07:06',
+        request: 'A2A · Exposure check: open purchase orders, invoices and access for Fabrikam',
+        response: '2 open POs, 1 invoice of ₹1.8 crore due Friday, active access in Ariba and ServiceNow.',
+        agent: 'ERP Provisioning',
+        sdk: 'OpenAI Agents SDK',
+        caller: 'Contract Intelligence',
+        callerRole: 'Agent · for Priya Menon',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Completed',
+        outcomeType: 'completed',
+        traceId: 'e51b…3a9',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Contract Intelligence agent (A2A)'],
+              ['Caller check', 'Agent identity on the allow-list'],
+              ['Approval', 'Delegated read scope · Priya Menon, CFO'],
+              ['Agent identity', 'ERP Provisioning · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'e51b…3a9',
+            spans: [
+              { label: 'invoke_agent', time: '2.7 s', pct: 80, color: 'bg-slate-900' },
+              { label: 'query · SAP S/4HANA Open POs', time: '1.1 s', pct: 36, color: 'bg-blue-600' },
+              { label: 'query · Ariba & ServiceNow IAM', time: '1.2 s', pct: 40, color: 'bg-blue-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'Read-only exposure query · passed'],
+              ['Tools', 'SAP, Ariba, ServiceNow · approved in the tools registry'],
+              ['Purview check', 'No restricted content in the task']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:04',
+        time: '07:04',
+        request: 'A2A · Re-score Fabrikam Systems and assess Contoso Networks as the replacement',
+        response: 'Fabrikam: Red (breach confirmed, cyber rating fell to 410). Contoso: Green.',
+        agent: 'Supplier Risk',
+        sdk: 'CrewAI',
+        caller: 'Contract Intelligence',
+        callerRole: 'Agent · for Priya Menon',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Completed',
+        outcomeType: 'completed',
+        traceId: 'a09f…6c4',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Contract Intelligence agent (A2A)'],
+              ['Caller check', 'Agent identity on the allow-list'],
+              ['Approval', 'Delegated A2A request · Priya Menon, CFO'],
+              ['Agent identity', 'Supplier Risk · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'a09f…6c4',
+            spans: [
+              { label: 'invoke_agent (CrewAI 4 roles)', time: '108.0 s', pct: 96, color: 'bg-slate-900' },
+              { label: 'role · Financial & Compliance', time: '32.0 s', pct: 35, color: 'bg-blue-600' },
+              { label: 'role · Cyber Risk Assessor', time: '48.0 s', pct: 52, color: 'bg-blue-600' },
+              { label: 'role · Risk Lead Scorecard', time: '28.0 s', pct: 30, color: 'bg-blue-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'Risk data sources only · passed'],
+              ['Tools', 'D&B, World-Check, BitSight, EcoVadis'],
+              ['Purview check', 'No restricted content in the task']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      },
+      {
+        id: '07:02',
+        time: '07:02',
+        request: "Fabrikam has disclosed a ransomware breach. What's our exposure, and can we move to Contoso this week?",
+        response: 'We can terminate for security breach (clause 14.3). ₹1.8 crore invoice pending. Contoso is ready. Brief and approval card sent.',
+        agent: 'Contract Intelligence',
+        sdk: 'Claude Agent SDK',
+        caller: 'Priya Menon',
+        callerRole: 'CFO · on her behalf',
+        pillars: [
+          { code: 'I', status: 'pass' },
+          { code: 'O', status: 'pass' },
+          { code: 'G', status: 'pass' },
+          { code: 'S', status: 'pass' }
+        ],
+        outcome: 'Completed',
+        outcomeType: 'completed',
+        traceId: 'f32d…5b8',
+        inspector: {
+          identity: {
+            badge: 'Verified',
+            badgeType: 'green',
+            rows: [
+              ['Caller', 'Priya Menon · CFO'],
+              ['Caller check', 'Executive user identity verified'],
+              ['Approval', 'Generated approval card APR-0147'],
+              ['Agent identity', 'Contract Intelligence · Entra Agent ID']
+            ],
+            footer: 'Source: Microsoft Entra Agent ID'
+          },
+          observability: {
+            traceId: 'f32d…5b8',
+            spans: [
+              { label: 'invoke_agent (orchestrator)', time: '112.4 s', pct: 98, color: 'bg-slate-900' },
+              { label: 'read · Fabrikam MSA SharePoint', time: '1.4 s', pct: 16, color: 'bg-blue-600' },
+              { label: 'a2a · Supplier Risk', time: '108.0 s', pct: 90, color: 'bg-indigo-600' },
+              { label: 'a2a · ERP Provisioning', time: '2.7 s', pct: 22, color: 'bg-blue-600' }
+            ],
+            footer: 'Source: Microsoft OpenTelemetry Distro → Agent 365'
+          },
+          governance: {
+            badge: 'Allowed',
+            badgeType: 'green',
+            rows: [
+              ['Guardrail', 'Human-in-the-loop approval card enforced'],
+              ['Tools', 'SharePoint, Supplier Risk A2A, ERP A2A'],
+              ['Purview check', 'Highly Confidential · Internal applied']
+            ],
+            footer: 'Source: Agent 365 tooling · Microsoft Purview'
+          },
+          security: {
+            badge: 'Clean',
+            badgeType: 'green',
+            rows: [
+              ['Signal', 'No threat detected'],
+              ['Runtime protection', 'On · all calls through the tools gateway']
+            ],
+            footer: 'Source: Microsoft Defender'
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentView = 'console';
+    let selectedAgentFilter = 'All agents';
+    let searchQuery = '';
+    let selectedRowId = '07:10'; // Default expanded row matching screenshot 1 & 2
+
+    // =========================================================================
+    // VIEW SWITCHING LOGIC
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName;
+      document.body.classList.toggle('chat-mode', viewName !== 'console');
+
+      // Toggle sections
+      ['console', 'contract', 'supplier', 'erp'].forEach((id) => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) {
+          if (id === viewName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // Update left rail active states
+      document.querySelectorAll('.rail-btn').forEach((btn) => {
+        btn.classList.remove('bg-blue-100/80', 'text-blue-700', 'shadow-xs');
+        btn.classList.add('text-slate-500');
+      });
+      const activeRail = document.getElementById(`rail-btn-${viewName}`);
+      if (activeRail) {
+        activeRail.classList.remove('text-slate-500');
+        activeRail.classList.add('bg-blue-100/80', 'text-blue-700', 'shadow-xs');
+      }
+
+      // Update desktop pill tabs
+      document.querySelectorAll('.pill-tab').forEach((tab) => {
+        tab.classList.remove('bg-slate-900', 'text-white');
+        tab.classList.add('text-slate-600');
+      });
+      const activePill = document.getElementById(`pill-tab-${viewName}`);
+      if (activePill) {
+        activePill.classList.remove('text-slate-600');
+        activePill.classList.add('bg-slate-900', 'text-white');
+      }
+
+      // Update mobile tabs
+      document.querySelectorAll('.mob-tab').forEach((tab) => {
+        tab.classList.remove('bg-slate-900', 'text-white');
+        tab.classList.add('bg-white/80', 'text-slate-700', 'border', 'border-slate-200');
+      });
+      const activeMob = document.getElementById(`mob-tab-${viewName}`);
+      if (activeMob) {
+        activeMob.classList.remove('bg-white/80', 'text-slate-700', 'border', 'border-slate-200');
+        activeMob.classList.add('bg-slate-900', 'text-white');
+      }
+
+      // Update Top Header Bar metadata to match the active screenshot
+      const titleEl = document.getElementById('header-view-title');
+      const sdkBadgeEl = document.getElementById('header-sdk-badge');
+      const govBadgeEl = document.getElementById('header-gov-badge');
+      const tenantTextEl = document.getElementById('header-tenant-text');
+      const avatarEl = document.getElementById('header-user-avatar');
+      const roleEl = document.getElementById('header-user-role');
+
+      if (viewName === 'console') {
+        titleEl.textContent = 'Trust Console';
+        sdkBadgeEl.textContent = 'Built on the Agent 365 SDK';
+        govBadgeEl.classList.add('hidden');
+        tenantTextEl.classList.remove('hidden');
+        avatarEl.textContent = 'SP';
+        roleEl.textContent = 'Security & Platform team';
+      } else if (viewName === 'contract') {
+        titleEl.textContent = 'Contract Intelligence';
+        sdkBadgeEl.textContent = 'Built on Claude Agent SDK';
+        govBadgeEl.classList.add('hidden');
+        tenantTextEl.classList.add('hidden');
+        avatarEl.textContent = 'PM';
+        roleEl.textContent = 'Priya Menon · CFO';
+      } else if (viewName === 'supplier') {
+        titleEl.textContent = 'Supplier Risk';
+        sdkBadgeEl.textContent = 'Built on CrewAI';
+        govBadgeEl.classList.add('hidden');
+        tenantTextEl.classList.add('hidden');
+        avatarEl.textContent = 'AR';
+        roleEl.textContent = 'Ananya Rao · Risk Analyst';
+      } else if (viewName === 'erp') {
+        titleEl.textContent = 'ERP Provisioning';
+        sdkBadgeEl.textContent = 'Built on OpenAI Agents SDK';
+        govBadgeEl.classList.add('hidden');
+        tenantTextEl.classList.add('hidden');
+        avatarEl.textContent = 'RI';
+        roleEl.textContent = 'Rahul Iyer · Finance Operations';
+      }
+
+      updateDraft4Branding(viewName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // TRUST CONSOLE TABLE & 4-PILLAR INSPECTOR RENDERING
+    // =========================================================================
+    function setAgentFilter(agentName) {
+      selectedAgentFilter = agentName;
+      document.querySelectorAll('.agent-filter-btn').forEach((btn) => {
+        if (btn.dataset.agent === agentName) {
+          btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200/90');
+          btn.classList.add('bg-slate-900', 'text-white', 'shadow-2xs');
+        } else {
+          btn.classList.remove('bg-slate-900', 'text-white', 'shadow-2xs');
+          btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200/90');
+        }
+      });
+      renderEngagementsTable();
+    }
+
+    function handleConsoleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderEngagementsTable();
+    }
+
+    function selectRowById(id) {
+      selectedRowId = selectedRowId === id ? null : id;
+      renderEngagementsTable();
+      renderRightInspector();
+    }
+
+    function closeRightInspector() {
+      selectedRowId = null;
+      renderEngagementsTable();
+      renderRightInspector();
+    }
+
+    function getPillarChipHTML(p) {
+      if (p.status === 'pass') {
+        return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold text-[11px]">${p.code} <span class="text-[10px]">✓</span></span>`;
+      }
+      if (p.status === 'fail') {
+        return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 font-semibold text-[11px]">${p.code} <span class="text-[10px]">✕</span></span>`;
+      }
+      return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200/70 font-semibold text-[11px]">${p.code} <span class="text-[10px]">–</span></span>`;
+    }
+
+    function getOutcomePillHTML(outcome, type) {
+      if (type === 'blocked') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/75 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>${outcome}</span>`;
+      }
+      if (type === 'refused') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/75 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${outcome}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/75 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${outcome}</span>`;
+    }
+
+    function getInspectorBadgeHTML(text, type) {
+      if (type === 'red') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/70"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>${text}</span>`;
+      }
+      if (type === 'amber') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${text}</span>`;
+      }
+      if (type === 'neutral') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/70">${text}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${text}</span>`;
+    }
+
+    function renderRightInspector() {
+      const tableCol = document.getElementById('console-table-col');
+      const inspectorCol = document.getElementById('console-inspector-col');
+      if (!tableCol || !inspectorCol) return;
+
+      const row = ENGAGEMENTS_DATA.find((item) => item.id === selectedRowId);
+
+      if (!row) {
+        tableCol.className = 'lg:col-span-12 bg-white rounded-2xl border border-slate-200/85 shadow-soft overflow-hidden transition-all duration-200';
+        inspectorCol.classList.add('hidden');
+        inspectorCol.innerHTML = '';
+        return;
+      }
+
+      tableCol.className = 'lg:col-span-7 bg-white rounded-2xl border border-slate-200/85 shadow-soft overflow-hidden transition-all duration-200';
+      inspectorCol.classList.remove('hidden');
+
+      const ins = row.inspector;
+      inspectorCol.innerHTML = `
+        <div class="bg-white rounded-2xl border border-blue-200/85 shadow-elevated overflow-hidden animate-view">
+          <!-- Top Summary Header inside Right Drawer -->
+          <div class="bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-white px-5 py-4 border-b border-slate-200/80">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10.5px] font-semibold">${row.agent}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200 text-[10.5px] font-medium">${row.sdk}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 leading-snug pt-0.5">${row.request}</h3>
+              </div>
+              <button onclick="closeRightInspector()" title="Close detail panel" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200/80 transition-colors cursor-pointer shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Response & Pillar Strip -->
+            <div class="mt-3 p-3 rounded-xl bg-white/95 border border-slate-200/75 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">AGENT RESPONSE</span>
+                <div class="flex items-center gap-1">${row.pillars.map(getPillarChipHTML).join('')}</div>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed">${row.response}</p>
+            </div>
+          </div>
+
+          <!-- 4 Pillars Stacked Cleanly in Right-Side Panel -->
+          <div class="p-4 sm:p-5 space-y-3.5 max-h-[760px] overflow-y-auto bg-slate-50/35">
+            <!-- Pillar 1: Identity -->
+            <div class="bg-white rounded-xl border border-slate-200/85 p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-sm font-bold text-slate-900">Identity</h4>
+                ${getInspectorBadgeHTML(ins.identity.badge, ins.identity.badgeType)}
+              </div>
+              <div class="space-y-1.5 text-xs">
+                ${ins.identity.rows.map(([k, v]) => `
+                  <div class="grid grid-cols-12 gap-2">
+                    <span class="col-span-4 text-slate-400">${k}</span>
+                    <span class="col-span-8 text-slate-800 font-medium">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-[10.5px] text-slate-400">
+                ${ins.identity.footer}
+              </div>
+            </div>
+
+            <!-- Pillar 2: Observability -->
+            <div class="bg-white rounded-xl border border-slate-200/85 p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-sm font-bold text-slate-900">Observability</h4>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-[10.5px] font-mono font-medium">
+                  Trace ${ins.observability.traceId}
+                </span>
+              </div>
+              <div class="space-y-2 text-xs">
+                ${ins.observability.spans.map((s) => `
+                  <div class="grid grid-cols-12 items-center gap-2">
+                    <span class="col-span-5 text-slate-600 truncate" title="${s.label}">${s.label}</span>
+                    <div class="col-span-5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${s.color} rounded-full transition-all duration-300" style="width: ${s.pct}%"></div>
+                    </div>
+                    <span class="col-span-2 text-right font-mono text-[10.5px] ${s.time === 'timeout' ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${s.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-[10.5px] text-slate-400">
+                ${ins.observability.footer}
+              </div>
+            </div>
+
+            <!-- Pillar 3: Governance -->
+            <div class="bg-white rounded-xl border border-slate-200/85 p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-sm font-bold text-slate-900">Governance</h4>
+                ${getInspectorBadgeHTML(ins.governance.badge, ins.governance.badgeType)}
+              </div>
+              <div class="space-y-1.5 text-xs">
+                ${ins.governance.rows.map(([k, v]) => `
+                  <div class="grid grid-cols-12 gap-2">
+                    <span class="col-span-4 text-slate-400">${k}</span>
+                    <span class="col-span-8 text-slate-800 font-medium">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-[10.5px] text-slate-400">
+                ${ins.governance.footer}
+              </div>
+            </div>
+
+            <!-- Pillar 4: Security -->
+            <div class="bg-white rounded-xl border border-slate-200/85 p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-sm font-bold text-slate-900">Security</h4>
+                ${getInspectorBadgeHTML(ins.security.badge, ins.security.badgeType)}
+              </div>
+              <div class="space-y-1.5 text-xs">
+                ${ins.security.rows.map(([k, v]) => `
+                  <div class="grid grid-cols-12 gap-2">
+                    <span class="col-span-4 text-slate-400">${k}</span>
+                    <span class="col-span-8 text-slate-800 font-medium">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-[10.5px] text-slate-400">
+                ${ins.security.footer}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEngagementsTable() {
+      const tbody = document.getElementById('engagements-tbody');
+      if (!tbody) return;
+
+      const filtered = ENGAGEMENTS_DATA.filter((item) => {
+        const matchesAgent = selectedAgentFilter === 'All agents' || item.agent === selectedAgentFilter;
+        const matchesSearch =
+          !searchQuery ||
+          item.request.toLowerCase().includes(searchQuery) ||
+          item.response.toLowerCase().includes(searchQuery) ||
+          item.caller.toLowerCase().includes(searchQuery) ||
+          item.agent.toLowerCase().includes(searchQuery) ||
+          item.traceId.toLowerCase().includes(searchQuery);
+        return matchesAgent && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 text-center text-sm text-slate-500">
+              No agent engagements match your current filter or search query.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach((row) => {
+        const isSelected = selectedRowId === row.id;
+        html += `
+          <tr onclick="selectRowById('${row.id}')" class="cursor-pointer transition-colors ${isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50/90'}">
+            <!-- 1. ENGAGEMENT (Request only, squeezed) -->
+            <td class="py-3.5 pl-4 pr-2.5 align-middle">
+              <div class="font-semibold text-slate-900 leading-snug line-clamp-2">${row.request}</div>
+            </td>
+
+            <!-- 2. AGENT (Agent name only, SDK removed from table cell) -->
+            <td class="py-3.5 px-2.5 align-middle">
+              <div class="font-semibold text-slate-800">${row.agent}</div>
+            </td>
+
+            <!-- 3. CALLER -->
+            <td class="py-3.5 px-2.5 align-middle">
+              <div class="font-semibold text-slate-900">${row.caller}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 leading-tight">${row.callerRole}</div>
+            </td>
+
+            <!-- 4. OUTCOME + Right-Side Dropdown Chevron -->
+            <td class="py-3.5 pl-2.5 pr-4 align-middle">
+              <div class="flex items-center justify-between gap-2">
+                ${getOutcomePillHTML(row.outcome, row.outcomeType)}
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${isSelected ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-100'}">
+                  <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isSelected ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </span>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // =========================================================================
+    // INTERACTIVE CHAT & EXPORT HELPERS
+    // =========================================================================
+    const AGENT_CANNED_REPLIES = {
+      contract: {
+        initials: 'CI',
+        name: 'Contract Intelligence',
+        defaultReply: 'I have prepared the draft notice under Clause 14.3 of the Fabrikam MSA and tagged it Highly Confidential · Internal via Microsoft Purview.'
+      },
+      supplier: {
+        initials: 'SR',
+        name: 'Supplier Risk',
+        defaultReply: 'Weekly continuous monitoring has been scheduled for Contoso Networks across Dun & Bradstreet, World-Check, BitSight, and EcoVadis.'
+      },
+      erp: {
+        initials: 'EP',
+        name: 'ERP Provisioning',
+        defaultReply: 'Checked SAP S/4HANA and Ariba: vendor 100482 remains blocked and all external portal sessions are terminated.'
+      }
+    };
+
+    function sendQuickPrompt(agentKey, text) {
+      const input = document.getElementById(`input-${agentKey}`);
+      if (input) {
+        input.value = text;
+        appendChatTurn(agentKey, text);
+        input.value = '';
+      }
+    }
+
+    function handleChatSubmit(event, agentKey) {
+      event.preventDefault();
+      const input = document.getElementById(`input-${agentKey}`);
+      if (!input || !input.value.trim()) return;
+      const text = input.value.trim();
+      input.value = '';
+      appendChatTurn(agentKey, text);
+    }
+
+    function appendChatTurn(agentKey, userText) {
+      const container = document.getElementById(`chat-messages-${agentKey}`);
+      const meta = AGENT_CANNED_REPLIES[agentKey];
+      if (!container || !meta) return;
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex justify-end animate-view';
+      userBubble.innerHTML = `
+        <div class="max-w-lg rounded-2xl rounded-tr-sm bg-blue-600 text-white px-4 py-2.5 shadow-sm">
+          <div class="text-[10.5px] font-medium text-blue-100 mb-0.5">You</div>
+          <p class="text-xs sm:text-[13px]">${escapeHTML(userText)}</p>
+        </div>
+      `;
+      container.appendChild(userBubble);
+
+      setTimeout(() => {
+        const agentBubble = document.createElement('div');
+        agentBubble.className = 'flex items-start gap-3 animate-view';
+        agentBubble.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-1 shadow-xs">
+            ${meta.initials}
+          </div>
+          <div class="flex-1 bg-white rounded-2xl border border-slate-200/85 p-4 shadow-soft space-y-1.5">
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="font-semibold text-slate-800">${meta.name}</span>
+            </div>
+            <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">${meta.defaultReply}</p>
+          </div>
+        `;
+        container.appendChild(agentBubble);
+      }, 320);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function exportEngagementsCSV() {
+      const headers = ['Request', 'Response', 'Agent', 'SDK', 'Caller', 'Outcome', 'Trace ID'];
+      const rows = ENGAGEMENTS_DATA.map((r) => [
+        `"${r.request.replace(/"/g, '""')}"`,
+        `"${r.response.replace(/"/g, '""')}"`,
+        r.agent,
+        r.sdk,
+        r.caller,
+        r.outcome,
+        r.traceId
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'agent365-trust-console.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Exported 8 governed engagements (CSV)');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-elevated border border-slate-700/80 animate-view';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-400"></span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Draft 3 keeps the existing demo data and actions; upgrades their presentation.
+    const renderDraft2Inspector = renderRightInspector;
+    renderRightInspector = function () {
+      renderDraft2Inspector();
+      const panel = document.querySelector('#console-inspector-col .max-h-\\[760px\\]');
+      if (!panel) return;
+      const cards = Array.from(panel.children);
+      cards.forEach((card, index) => {
+        const header = card.firstElementChild;
+        if (!header || !header.querySelector('h4')) return;
+        const details = document.createElement('details');
+        details.className = card.className + ' trust-accordion';
+        details.name = 'trust-pillars';
+        details.open = index === 0;
+        const summary = document.createElement('summary');
+        header.classList.remove('mb-2.5');
+        summary.appendChild(header);
+        const body = document.createElement('div');
+        body.className = 'trust-accordion-body';
+        while (card.firstChild) body.appendChild(card.firstChild);
+        details.append(summary, body);
+        card.replaceWith(details);
+        details.addEventListener('toggle', () => {
+          if (details.open) cards.forEach((_, i) => {
+            const other = panel.children[i];
+            if (other !== details) other.open = false;
+          });
+        });
+      });
+    };
+
+    function decorateChatMessages(root) {
+      root.querySelectorAll('.flex.justify-end > div').forEach(el => el.classList.add('chat-user-bubble'));
+      root.querySelectorAll('.flex.items-start.gap-3 > .flex-1').forEach(el => el.classList.add('chat-agent-bubble'));
+    }
+    function initializeDraft3Chats() {
+      ['contract', 'supplier', 'erp'].forEach(key => {
+        const view = document.getElementById('view-' + key);
+        view.classList.add('chat-view');
+        const columns = view.firstElementChild.children;
+        const center = columns[1];
+        center.classList.add('chat-column');
+        columns[0].classList.add('chat-fixed-sidebar');
+        columns[2].classList.add('chat-fixed-sidebar');
+        const heading = center.firstElementChild;
+        heading.classList.add('chat-heading');
+        const composer = center.lastElementChild;
+        composer.classList.add('chat-composer');
+        const thread = document.createElement('div');
+        thread.className = 'chat-thread';
+        thread.setAttribute('role', 'region');
+        thread.setAttribute('aria-label', 'Conversation messages');
+        thread.tabIndex = 0;
+        while (heading.nextElementSibling && heading.nextElementSibling !== composer) {
+          thread.appendChild(heading.nextElementSibling);
+        }
+        center.insertBefore(thread, composer);
+        view.querySelector('button').classList.add('chat-cta', 'chat-new');
+        view.querySelector('button[type="submit"]').classList.add('chat-cta', 'chat-send');
+        decorateChatMessages(thread);
+        new MutationObserver(() => {
+          decorateChatMessages(thread);
+          thread.scrollTop = thread.scrollHeight;
+        }).observe(document.getElementById('chat-messages-' + key), { childList: true, subtree: true });
+      });
+    }
+
+    const DRAFT4_LOGOS = {
+      contract: '__CLAUDE_LOGO__',
+      supplier: '__CREWAI_LOGO__',
+      erp: '__OPENAI_LOGO__'
+    };
+    function updateDraft4Branding(view) {
+      const badge = document.getElementById('header-sdk-badge');
+      const label = badge.textContent.trim();
+      const icon = view === 'console'
+        ? document.querySelector('aside button svg').cloneNode(true)
+        : document.createElement('img');
+      if (view !== 'console') {
+        icon.src = DRAFT4_LOGOS[view];
+        icon.alt = {contract:'Claude', supplier:'CrewAI', erp:'OpenAI'}[view];
+      } else {
+        icon.setAttribute('aria-label', 'Agent 365');
+      }
+      icon.style.cssText = 'width:17px;height:17px;object-fit:contain;flex-shrink:0';
+      if (view === 'console') {
+        const sdkName = document.createElement('strong');
+        sdkName.textContent = 'Agent 365 SDK';
+        sdkName.style.fontWeight = '700';
+        const text = document.createElement('span');
+        text.append(document.createTextNode('Built on the '), sdkName);
+        badge.replaceChildren(icon, text);
+      } else {
+        badge.replaceChildren(icon, document.createTextNode(label));
+      }
+      badge.style.gap = '7px';
+      document.getElementById('header-tenant-text').hidden = true;
+      const profile = document.getElementById('header-user-role');
+      const parts = profile.textContent.trim().split(' · ');
+      profile.replaceChildren();
+      const name = document.createElement('span');
+      name.textContent = parts[0];
+      name.style.cssText = 'display:block;font-size:12px;font-weight:600;line-height:1.5';
+      profile.appendChild(name);
+      if (parts[1]) {
+        const role = document.createElement('span');
+        role.textContent = parts.slice(1).join(' · ');
+        role.style.cssText = 'display:block;font-size:11px;font-weight:400;line-height:1.5;color:#64748b';
+        profile.appendChild(role);
+      }
+    }
+    function removeDraft4HelperCopy() {
+      const remove = [
+        'Representative mock-up with fictitious data.',
+        'Responses are checked by Microsoft Purview before anything is shared.',
+        'Available to the Supplier Risk Users group and the Contract Intelligence agent.',
+        'Changes to SAP, Ariba and ServiceNow need an approval ID.'
+      ];
+      document.querySelectorAll('div').forEach(el => {
+        if (!el.children.length && remove.includes(el.textContent.trim())) el.remove();
+        else if (!el.children.length && el.textContent.trim() === 'GOVERNED BY AGENT 365') el.textContent = 'AGENT 365 CONTROLS';
+      });
+    }
+
+    // Initialize dashboard table and right-side inspector on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initializeDraft3Chats();
+      removeDraft4HelperCopy();
+      switchView('console');
+      renderEngagementsTable();
+      renderRightInspector();
+    });
+  </script>
+</body>
+</html>
